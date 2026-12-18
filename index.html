@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Quiz</title>
+  <style>
+    :root {
+      --bg-color: #FBF9F5;
+      --card-bg: #FFFFFF;
+      --primary: #D97706;
+      --primary-hover: #B45309;
+      --primary-light: #FEF3C7;
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+      --correct: #10B981;
+      --correct-bg: #D1FAE5;
+      --wrong: #EF4444;
+      --wrong-bg: #FEE2E2;
+      --border: #E5E7EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 720px;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(217, 119, 6, 0.08);
+      border: 2px solid var(--primary-light);
+      padding: 32px;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    p.subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* Màn hình bắt đầu */
+    .input-group {
+      margin: 20px auto;
+      max-width: 360px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1.2rem;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+      margin-top: 12px;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Màn hình câu hỏi */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-text {
+        font-size: 1.35rem;
+      }
+    }
+
+    .option-btn {
+      background: var(--bg-color);
+      border: 2px solid var(--border);
+      padding: 18px 20px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border-radius: 16px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: #065F46;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: #991B1B;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Màn hình kết quả */
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 20px auto;
+    }
+
+    .score-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .lms-status {
+      margin-top: 16px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #F3F4F6;
+      color: var(--text-muted);
+      display: inline-block;
+    }
+
+    .lms-status.success {
+      background: var(--correct-bg);
+      color: #065F46;
+    }
+
+    .lms-status.warning {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 1. MÀN HÌNH BẮT ĐẦU -->
+    <div id="start-screen">
+      <h1>English Practice Quiz</h1>
+      <p class="subtitle">Enter your nickname to start and submit your score.</p>
+      <div class="input-group">
+        <input type="text" id="nickname-input" placeholder="Your nickname (e.g. Ben)" autocomplete="off" />
+      </div>
+      <button class="btn" id="start-btn">Start Quiz</button>
+    </div>
+
+    <!-- 2. MÀN HÌNH LÀM BÀI -->
+    <div id="quiz-screen" class="hidden">
+      <div class="header-bar">
+        <span class="badge" id="question-counter">Question 1 / 10</span>
+        <span id="player-display">Player: ---</span>
+        <span class="badge" id="score-display">Score: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="question-text" id="question-text">Loading question...</div>
+      <div class="options-grid" id="options-container"></div>
+    </div>
+
+    <!-- 3. MÀN HÌNH KẾT QUẢ -->
+    <div id="result-screen" class="hidden">
+      <h1>Well Done!</h1>
+      <p class="subtitle" id="result-student-name">Great job!</p>
+      <div class="score-circle">
+        <span class="score-number" id="final-score">0/10</span>
+        <span class="score-label">POINTS</span>
+      </div>
+      <div>
+        <div class="lms-status" id="lms-status-box">Submitting score to LMS...</div>
+      </div>
+      <br />
+      <button class="btn" id="retry-btn">Try Again</button>
+    </div>
+  </div>
+
+  <!-- ==== ĐOẠN CODE LMS BẠN CUNG CẤP ==== -->
+  <script>
+  // ==== LMS snippet (chỉ dán 1 lần, dùng cho mọi bài tập) ====
+  (function(){
+    const params = new URLSearchParams(location.search);
+    const LMS_TOKEN = params.get("lms");
+    const LMS_API = "https://mochilms-api.devstudio.tech/external-score/submit";
+    window.submitToLMS = async function(nickname, score, total){
+      if (!LMS_TOKEN) throw new Error("Missing LMS assignment token");
+      const studentNickname = (params.get("nick") || nickname || "").trim();
+      if (!studentNickname) throw new Error("Missing student nickname");
+      const response = await fetch(LMS_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({itemToken: LMS_TOKEN, studentNickname, completed: true, score, total})
+      });
+      const json = await response.json().catch(() => null);
+      if (!response.ok || !json || json.success === false) {
+        throw new Error(json?.message || `LMS rejected submission (${response.status})`);
+      }
+      return json.data ?? json;
+    };
+  })();
+  // ==== Khi HS làm xong bài, gọi: ====
+  // submitToLMS("biet_danh_cua_HS", 8, 10);
+  </script>
+
+  <!-- ==== LOGIC BÀI QUIZ & ÂM THANH ==== -->
+  <script>
+    // Danh sách câu hỏi mẫu (Bạn có thể thay đổi nội dung tại đây)
+    const quizData = [
+      {
+        question: "She _____ to school every morning.",
+        options: ["go", "goes", "going", "is go"],
+        answer: 1
+      },
+      {
+        question: "Look! The birds _____ in the sky.",
+        options: ["fly", "flies", "are flying", "flew"],
+        answer: 2
+      },
+      {
+        question: "There _____ three apples on the table.",
+        options: ["is", "am", "be", "are"],
+        answer: 3
+      },
+      {
+        question: "What is the opposite of 'heavy'?",
+        options: ["Light", "Big", "Tall", "Strong"],
+        answer: 0
+      },
+      {
+        question: "My brother _____ a new bicycle yesterday.",
+        options: ["buy", "buys", "bought", "buying"],
+        answer: 2
+      },
+      {
+        question: "Which animal can swim and live in the ocean?",
+        options: ["Elephant", "Dolphin", "Giraffe", "Monkey"],
+        answer: 1
+      },
+      {
+        question: "_____ you like some orange juice?",
+        options: ["Do", "Are", "Would", "Have"],
+        answer: 2
+      },
+      {
+        question: "We usually have dinner _____ 7:00 PM.",
+        options: ["in", "on", "at", "under"],
+        answer: 2
+      },
+      {
+        question: "This book is _____ than that one.",
+        options: ["interesting", "more interesting", "most interesting", "interest"],
+        answer: 1
+      },
+      {
+        question: "How _____ milk is there in the fridge?",
+        options: ["many", "some", "any", "much"],
+        answer: 3
+      }
+    ];
+
+    // Hiệu ứng âm thanh Web Audio API
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(isCorrect) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (isCorrect) {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      }
+    }
+
+    // Quản lý trạng thái
+    let currentQuestion = 0;
+    let score = 0;
+    let studentNickname = "";
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const nicknameInput = document.getElementById("nickname-input");
+    const startBtn = document.getElementById("start-btn");
+    const retryBtn = document.getElementById("retry-btn");
+
+    const questionCounter = document.getElementById("question-counter");
+    const playerDisplay = document.getElementById("player-display");
+    const scoreDisplay = document.getElementById("score-display");
+    const progressFill = document.getElementById("progress-fill");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+
+    const finalScore = document.getElementById("final-score");
+    const resultStudentName = document.getElementById("result-student-name");
+    const lmsStatusBox = document.getElementById("lms-status-box");
+
+    // Kiểm tra nếu URL có sẵn tên học sinh (tùy chọn)
+    const urlParams = new URLSearchParams(location.search);
+    const presetName = urlParams.get("nick") || urlParams.get("nickname") || urlParams.get("student") || urlParams.get("name");
+    if (presetName) {
+      nicknameInput.value = presetName;
+      if (urlParams.get("nick")) nicknameInput.readOnly = true;
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    nicknameInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") startQuiz();
+    });
+    retryBtn.addEventListener("click", () => {
+      currentQuestion = 0;
+      score = 0;
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      loadQuestion();
+    });
+
+    function startQuiz() {
+      const name = (urlParams.get("nick") || nicknameInput.value).trim();
+      if (!name) {
+        nicknameInput.style.borderColor = "#EF4444";
+        nicknameInput.focus();
+        return;
+      }
+      studentNickname = name;
+      currentQuestion = 0;
+      score = 0;
+
+      playerDisplay.textContent = `Student: ${studentNickname}`;
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      const total = quizData.length;
+
+      questionCounter.textContent = `Question ${currentQuestion + 1} / ${total}`;
+      scoreDisplay.textContent = `Score: ${score}`;
+      progressFill.style.width = `${(currentQuestion / total) * 100}%`;
+      questionText.textContent = q.question;
+
+      optionsContainer.innerHTML = "";
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(index, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIndex, selectedBtn) {
+      const q = quizData[currentQuestion];
+      const allBtns = optionsContainer.querySelectorAll(".option-btn");
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selectedIndex === q.answer) {
+        selectedBtn.classList.add("correct");
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+        playTone(true);
+      } else {
+        selectedBtn.classList.add("wrong");
+        allBtns[q.answer].classList.add("correct");
+        playTone(false);
+      }
+
+      setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    async function finishQuiz() {
+      const total = quizData.length;
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      resultStudentName.textContent = `Student: ${studentNickname}`;
+      finalScore.textContent = `${score}/${total}`;
+
+      // Gọi hàm nộp điểm lên LMS
+      const hasToken = new URLSearchParams(location.search).get("lms");
+      if (hasToken) {
+        lmsStatusBox.textContent = "Sending score to LMS...";
+        lmsStatusBox.className = "lms-status";
+        try {
+          await window.submitToLMS(studentNickname, score, total);
+          lmsStatusBox.textContent = "✓ Score submitted to LMS!";
+          lmsStatusBox.className = "lms-status success";
+        } catch (error) {
+          lmsStatusBox.textContent = "Score not submitted: " + error.message;
+          lmsStatusBox.className = "lms-status warning";
+        }
+      } else {
+        lmsStatusBox.textContent = "Practice mode (No ?lms= token in URL)";
+        lmsStatusBox.className = "lms-status warning";
+      }
+    }
+  </script>
+</body>
+</html>
